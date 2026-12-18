@@ -35,7 +35,7 @@ command:
     exec: /usr/libexec/tangd --version
     exit-status: 0
     stderr:
-    - "tangd 16"
+    - "tangd 17"
   generated keys:
     exec: sh -c 'ls /var/db/tang/*.jwk | wc -l'
     exit-status: 0
