@@ -1,20 +1,20 @@
-ARG ALPINE_VERSION=3.24
+ARG ALPINE_VERSION=3.25
 ARG UPSTREAM_RELEASE_TAG=v17
 
 FROM alpine:${ALPINE_VERSION} AS build
 ARG UPSTREAM_RELEASE_TAG
 
-# Alpine's jose has no ML-KEM, so tang v17 builds its no-op PQC path: no openssl-dev needed.
-# If a later jose adds ML-KEM, meson requires libcrypto and this build fails loudly.
 RUN apk add --no-cache build-base meson ninja-build pkgconf curl tar jose-dev llhttp-dev && \
     mkdir /src && \
     curl -fsSL "https://github.com/latchset/tang/archive/refs/tags/${UPSTREAM_RELEASE_TAG}.tar.gz" | tar xz --strip 1 -C /src
 
 WORKDIR /src
 
-# werror=false: v17 sets werror=true and its test-keys.c fails GCC 15's -Wformat-overflow
-# under -O3 (a test binary we never run); tangd itself is unaffected.
-RUN meson setup build --prefix=/usr --libexecdir=libexec --buildtype=release -Dwerror=false && \
+# werror=false: tang builds its tests with werror=true and since v17 test-keys.c trips
+# GCC 15's -Wformat-overflow under -O3 (a test binary we never run); tangd itself is clean.
+# pqc=disabled: Alpine's jose has no ML-KEM; hybrid recovery is a deliberate change, not a
+# side effect of a base bump.
+RUN meson setup build --prefix=/usr --libexecdir=libexec --buildtype=release -Dwerror=false -Dpqc=disabled && \
     meson compile -C build && \
     DESTDIR=/out meson install -C build
 
