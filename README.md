@@ -19,7 +19,7 @@ in listen mode (`tangd -l`), so no socat or systemd socket activation is needed.
 ## run
 
 ```
-$ docker run -p 8080:8080 -v tang-keys:/var/db/tang --name tang --rm visibilityspots/tang:v16
+$ docker run -p 8080:8080 -v tang-keys:/var/db/tang --name tang --rm visibilityspots/tang:v17
 ```
 
 On the first start, with an empty `/var/db/tang`, a signing and an exchange key are
@@ -63,14 +63,14 @@ files so clients that are not regenerated yet keep working.
 ## build
 
 ```
-$ docker build -t visibilityspots/tang:v16 .
+$ docker build -t visibilityspots/tang:v17 .
 ```
 
 ### buildx
 
 ```
 $ docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
-$ docker buildx build -t visibilityspots/tang:v16 --platform linux/amd64,linux/arm64 --push .
+$ docker buildx build -t visibilityspots/tang:v17 --platform linux/amd64,linux/arm64 --push .
 ```
 
 ### dgoss
@@ -78,7 +78,7 @@ $ docker buildx build -t visibilityspots/tang:v16 --platform linux/amd64,linux/a
 I wrote some tests in a goss.yaml file which can be executed by [dgoss](https://github.com/goss-org/goss/tree/master/extras/dgoss) to test the created image
 
 ```
-$ dgoss run visibilityspots/tang:v16
+$ dgoss run visibilityspots/tang:v17
 INFO: Starting docker container
 INFO: Container ID: 1c0d3b9f
 INFO: Sleeping for 0.2
@@ -86,12 +86,13 @@ INFO: Container health
 INFO: Running Tests
 ...
 Total Duration: 0.412s
-Count: 19, Failed: 0, Skipped: 0
+Count: 21, Failed: 0, Skipped: 0
 INFO: Deleting container
 ```
 
-The tests check the generated keys and request a real advertisement from the running
-server, not only whether the port is open.
+The tests check the generated keys, request a real advertisement from the running
+server and do a real key recovery exchange (`POST /rec`), not only check whether the
+port is open.
 
 ### act
 

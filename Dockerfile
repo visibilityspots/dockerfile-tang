@@ -1,5 +1,5 @@
-ARG ALPINE_VERSION=3.24
-ARG UPSTREAM_RELEASE_TAG=v16
+ARG ALPINE_VERSION=3.25
+ARG UPSTREAM_RELEASE_TAG=v17
 
 FROM alpine:${ALPINE_VERSION} AS build
 ARG UPSTREAM_RELEASE_TAG
@@ -10,7 +10,11 @@ RUN apk add --no-cache build-base meson ninja-build pkgconf curl tar jose-dev ll
 
 WORKDIR /src
 
-RUN meson setup build --prefix=/usr --libexecdir=libexec --buildtype=release && \
+# werror=false: tang builds its tests with werror=true and since v17 test-keys.c trips
+# GCC 15's -Wformat-overflow under -O3 (a test binary we never run); tangd itself is clean.
+# pqc=disabled: Alpine's jose has no ML-KEM; hybrid recovery is a deliberate change, not a
+# side effect of a base bump.
+RUN meson setup build --prefix=/usr --libexecdir=libexec --buildtype=release -Dwerror=false -Dpqc=disabled && \
     meson compile -C build && \
     DESTDIR=/out meson install -C build
 

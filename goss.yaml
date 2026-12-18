@@ -35,7 +35,7 @@ command:
     exec: /usr/libexec/tangd --version
     exit-status: 0
     stderr:
-    - "tangd 16"
+    - "tangd 17"
   generated keys:
     exec: sh -c 'ls /var/db/tang/*.jwk | wc -l'
     exit-status: 0
@@ -46,3 +46,11 @@ command:
     exit-status: 0
     stdout:
     - "2"
+  recovery answers a real key exchange with tang_pub:
+    exec: >-
+      sh -c 'kid=$(basename "$(grep -l ECMR /var/db/tang/*.jwk | head -n1)" .jwk) &&
+      wget -qO- --post-data "$(jose jwk gen -i "{\"alg\":\"ECMR\"}" | jose jwk pub -i-)"
+      "http://127.0.0.1:8080/rec/$kid" | jose fmt -j- -Og tang_pub -Og kty -u-'
+    exit-status: 0
+    stdout:
+    - "EC"
